@@ -26,6 +26,7 @@ function showRecipe(i){
 }
 buttons.forEach((b,i)=>b.addEventListener('click',()=>showRecipe(i)));
 showRecipe(0);
+select('.switch').hidden=false;
 function hotmart(value){
   try {
     const url=new URL(value);
@@ -35,14 +36,16 @@ function hotmart(value){
 }
 
 const video=select('video'),play=select('#play');
+play.hidden=false;
 play.onclick=()=>video.play().catch(()=>{play.hidden=true});
 video.onplay=()=>play.hidden=true;
 video.onended=()=>play.hidden=false;
 const dock=select('.dock');
 function positionDock(){
   const buy=select('.actions').getBoundingClientRect();
+  const collection=select('#collection').getBoundingClientRect();
   const pricing=select('#choose').getBoundingClientRect();
-  dock.hidden=buy.bottom>0 || (pricing.top<innerHeight && pricing.bottom>0) || Boolean(select('#custom-element-lightbox-modal'));
+  dock.hidden=buy.bottom>0 || (collection.top<innerHeight && pricing.bottom>0) || Boolean(select('#custom-element-lightbox-modal'));
 }
 addEventListener('scroll',positionDock,{passive:true});
 addEventListener('resize',positionDock);
@@ -55,6 +58,9 @@ function legal(){
   }
 }
 addEventListener('hashchange',legal);
+document.querySelectorAll('.legal a').forEach(link=>link.addEventListener('click',()=>{
+  if(location.hash===link.hash)legal();
+}));
 legal();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 if('IntersectionObserver' in window && !reduce.matches){
@@ -66,9 +72,9 @@ if('IntersectionObserver' in window && !reduce.matches){
   },{threshold:.07});
   document.querySelectorAll('.film,.words,.life img,.stack,.plans article').forEach(e=>watcher.observe(e));
 }
-const links = {table:hotmart(window.checkoutLinks.table),collection:hotmart(window.checkoutLinks.collection)};
-select('#direct').href=links.table;
-select('#directCollection').href=links.collection;
+const links = {table:hotmart(window.checkoutLinks?.table),collection:hotmart(window.checkoutLinks?.collection)};
+if(links.table)select('#direct').href=links.table;
+if(links.collection)select('#directCollection').href=links.collection;
 const overlays={};
 const paytools=select('.paytools'),statusBox=select('.status');
 let loading,activeBuyer,overlay;
@@ -109,6 +115,7 @@ const syncCheckout=()=>{
     paytools.hidden=true;
     document.body.classList.remove('paying');
     document.querySelectorAll('header,main,footer').forEach(el=>el.inert=false);
+    positionDock();
     activeBuyer?.focus({preventScroll:true});
   }
   positionDock();
